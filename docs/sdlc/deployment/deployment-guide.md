@@ -7,7 +7,11 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which builds the API image 
 <!-- sdlc:auto:end how-it-deploys -->
 
 <!-- sdlc:auto:start environments -->
-_No environments recorded._
+| Name | Service | Runtime | Scaling | Environment |
+|---|---|---|---|---|
+| Web Static Host | Amazon S3 + CloudFront | Angular 22 static build | CDN edge, no servers | dev |
+| API Container | AWS ECS Fargate | NestJS 11 on Node.js (container) | 1 task for dev, horizontally scalable | dev |
+| Database | Amazon RDS for PostgreSQL | PostgreSQL 16 | single small instance (db.t-class), automated backups | dev |
 <!-- sdlc:auto:end environments -->
 
 <!-- sdlc:auto:start live -->
@@ -15,5 +19,12 @@ _Not deployed yet._
 <!-- sdlc:auto:end live -->
 
 <!-- sdlc:auto:start topology -->
-_No deployment topology recorded._
+```mermaid
+graph LR
+  n_Web_Static_Host["Web Static Host<br/>Amazon S3 + CloudFront"]
+  n_API_Container["API Container<br/>AWS ECS Fargate"]
+  n_Database["Database<br/>Amazon RDS for PostgreSQL"]
+  n_Web_Static_Host -->|"HTTPS"| n_API_Container
+  n_API_Container -->|"PostgreSQL/TLS"| n_Database
+```
 <!-- sdlc:auto:end topology -->
