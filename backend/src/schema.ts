@@ -10,7 +10,25 @@
  * `$defaultFn()` rather than with `.defaultRandom()` / `.defaultNow()` (a real `DEFAULT`,
  * which nothing here would ever create).
  */
-import { boolean, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+
+// `created_at` has millisecond resolution: two rows written within the same millisecond
+// tie on it. This counter breaks that tie so an "order by created_at" stays deterministic
+// (newest-first, oldest-first) even when two writes land in the same millisecond.
+let nextSequence = 0;
+function sequence(): number {
+  nextSequence += 1;
+  return nextSequence;
+}
 
 export const users = pgTable("users", {
   id: uuid("id")
@@ -69,4 +87,7 @@ export const books = pgTable("books", {
   created_at: timestamp("created_at", { withTimezone: true })
     .notNull()
     .$defaultFn(() => new Date()),
+  sequence: integer("sequence")
+    .notNull()
+    .$defaultFn(() => sequence()),
 });

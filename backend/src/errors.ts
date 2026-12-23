@@ -29,4 +29,19 @@ export const ERRORS = {
     code: "NOT_SIGNED_IN",
     message: "You must be signed in to do this.",
   },
+  SHELF_NAME_REQUIRED: {
+    status: 400,
+    code: "SHELF_NAME_REQUIRED",
+    message: "A name is required.",
+  },
+  SHELF_NAME_TOO_LONG: {
+    status: 400,
+    code: "SHELF_NAME_TOO_LONG",
+    message: "The name may be at most 100 characters.",
+  },
+  SHELF_NAME_TAKEN: {
+    status: 409,
+    code: "SHELF_NAME_TAKEN",
+    message: "You already have a shelf with this name.",
+  },
 } as const;

@@ -37,15 +37,6 @@ const template = `
       </div>
     </header>
 
-    @if (stale()) {
-      <div class="bk-panel mb-[21px] flex flex-wrap items-center gap-[12px] border px-[21px] py-[12px]" role="status"
-           [style.border-radius.px]="99" [style.border-color]="hair" [style.background-color]="surfaceSoft">
-        <ui-icon name="Clock" class="h-4 w-4" aria-hidden="true"></ui-icon>
-        <p class="flex-1 text-[15px] tabular-nums">Showing the copy saved on this device, from 09:14 today. Your shelves live in the account, not the browser.</p>
-        <button uiButton variant="ghost" size="sm" class="min-h-[44px]" (click)="retrySync()" [disabled]="loading()">{{ loading() ? 'Loading shelves' : 'Load the latest' }}</button>
-      </div>
-    }
-
     <section aria-labelledby="create-heading" class="mb-[35px] border px-[21px] py-[21px] sm:px-[35px] sm:py-[35px]"
              [style.border-radius.px]="50" [style.border-color]="hair" [style.background-color]="surface" [style.box-shadow]="glass">
       <h2 id="create-heading" class="text-[16px] font-semibold" [style.font-family]="brand.fontHeading">Start a new shelf</h2>
@@ -62,7 +53,7 @@ const template = `
                    aria-describedby="shelf-name-hint">
             <p id="shelf-name-hint" class="mt-[7px] text-[15px] tabular-nums" [style.color]="muted">{{ name().length }} of 100 characters used.</p>
           </div>
-          <button uiButton type="submit" size="lg" class="min-h-[48px] sm:mt-[28px]">
+          <button uiButton type="submit" size="lg" class="min-h-[48px] sm:mt-[28px]" [disabled]="submitting()">
             <ui-icon name="Plus" class="h-4 w-4" aria-hidden="true"></ui-icon>
             Create shelf
           </button>
@@ -214,14 +205,7 @@ const template = `
 export default class Screen extends ScreenBase {
   MAX = 50;
 
-  shelves = signal([
-    { id: "s-6", name: "Danish crime", books: 9, created: "19 Dec 2026", ts: 20261219 },
-    { id: "s-5", name: "Borrowed from Mum", books: 6, created: "11 Dec 2026", ts: 20261211 },
-    { id: "s-4", name: "Poetry, slowly", books: 3, created: "28 Nov 2026", ts: 20261128 },
-    { id: "s-3", name: "Type and lettering", books: 17, created: "2 Nov 2026", ts: 20261102 },
-    { id: "s-2", name: "Finished in 2026", books: 50, created: "6 Jan 2026", ts: 20260106 },
-    { id: "s-1", name: "To read", books: 24, created: "4 Jan 2026", ts: 20260104 },
-  ]);
+  shelves = signal([]);
 
   name = signal("");
   query = signal("");
@@ -229,10 +213,14 @@ export default class Screen extends ScreenBase {
   formError = signal("");
   notice = signal("");
   confirmId = signal("");
-  loading = signal(false);
-  stale = signal(true);
-  seq = 7;
-  timer = null;
+  loading = signal(true);
+  submitting = signal(false);
+  seq = 1;
+
+  constructor() {
+    super();
+    void this.loadShelves();
+  }
 
   visible = computed(() => {
     const q = this.query().trim().toLowerCase();
@@ -290,48 +278,52 @@ export default class Screen extends ScreenBase {
     if (el) el.focus();
   }
 
-  createShelf() {
-    const raw = this.name();
-    const trimmed = raw.trim();
+  async loadShelves() {
+    this.loading.set(true);
+    const { data, error } = await api.GET("/shelves");
+    this.loading.set(false);
+    if (error) return;
+    this.shelves.set(
+      data.map((shelf) => ({
+        id: shelf.id,
+        name: shelf.name,
+        books: 0,
+        created: "",
+        ts: this.seq++,
+      })),
+    );
+  }
+
+  async createShelf() {
+    if (this.submitting()) return;
+    const trimmed = this.name().trim();
     this.notice.set("");
+    this.formError.set("");
 
     if (!trimmed) {
-      this.formError.set("A shelf needs a name. Type one, such as Winter reading.");
+      this.formError.set("A name is required.");
       this.focusName();
       return;
     }
     if (trimmed.length > 100) {
-      this.formError.set(
-        "A shelf name can be at most 100 characters. Yours is " +
-          trimmed.length +
-          ". Trim " +
-          (trimmed.length - 100) +
-          " and try again.",
-      );
-      this.focusName();
-      return;
-    }
-    const taken = this.shelves().some((s) => s.name.toLowerCase() === trimmed.toLowerCase());
-    if (taken) {
-      this.formError.set("That name is taken. You already have a shelf called " + trimmed + ".");
+      this.formError.set("The name may be at most 100 characters.");
       this.focusName();
       return;
     }
 
-    const shelf = {
-      id: "s-" + this.seq,
-      name: trimmed,
-      books: 0,
-      created: "22 Dec 2026",
-      ts: 20261222 + this.seq,
-    };
-    this.seq = this.seq + 1;
-    this.shelves.set([shelf].concat(this.shelves()));
+    this.submitting.set(true);
+    const { data, error } = await api.POST("/shelves", { body: { name: trimmed } });
+    this.submitting.set(false);
+
+    if (error) {
+      this.formError.set(error.message);
+      this.focusName();
+      return;
+    }
+
     this.name.set("");
-    this.query.set("");
-    this.sort.set("newest");
-    this.formError.set("");
-    this.notice.set(trimmed + " is on your bookshelf. Open it to add the first book.");
+    this.notice.set(data.name + " is on your bookshelf. Open it to add the first book.");
+    await this.loadShelves();
   }
 
   askDelete(id) {
@@ -355,17 +347,5 @@ export default class Screen extends ScreenBase {
       clearSessionToken();
       this.navigate("sign-in");
     }
-  }
-
-  retrySync() {
-    if (this.loading()) return;
-    this.loading.set(true);
-    this.confirmId.set("");
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.loading.set(false);
-      this.stale.set(false);
-      this.notice.set("Shelves are up to date with your account.");
-    }, 700);
   }
 }
