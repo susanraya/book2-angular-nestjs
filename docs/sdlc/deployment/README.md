@@ -3,9 +3,11 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start narrative -->
-### DEPLOY-be12beff6bbe · approved · source: deployment:be12beff6bbe
+### DEPLOY-f4d70558fa79 · approved · source: deployment:f4d70558fa79
 
-Deployment of version be12beff6bbe is live. Frontend is served at the Amplify URL; backend is served at the App Runner URL.
+_2026-12-23_
 
-Status: live. Version: be12beff6bbe. Frontend URL: https://p6a3d1756e68e.dshared.amplifyapp.local. Backend URL: https://6a3d1756e68e.local.awsapprunner.local. No further details (deploy time, approver, rollback plan) were provided in the input.
+Deployment of version f4d70558fa79 is live. Frontend is served from an Amplify URL and the backend from an App Runner URL.
+
+Status: live. Version: f4d70558fa79. Frontend URL: https://p6a3d1756e68e.dshared.amplifyapp.local. Backend URL: https://6a3d1756e68e.local.awsapprunner.local. No further details (approver, timestamp beyond today's report date, rollback plan, or incident notes) were provided in the input.
 <!-- sdlc:auto:end narrative -->
