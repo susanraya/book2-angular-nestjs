@@ -3,6 +3,8 @@
 import { Component, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 import { ScreenBase } from "@/lib/screen-base";
 import { UI_KIT } from "@/lib/ui";
 const template = `
@@ -272,8 +274,6 @@ export default class Screen extends ScreenBase {
     { id: "st3", text: "Mark it read when you finish, or back to unread if you reread it." },
   ];
 
-  takenEmails = ["mira.hollis@fastmail.com", "j.okonkwo@posteo.de", "ruth.delaney@hey.com"];
-
   email = signal("");
   password = signal("");
   showPassword = signal(false);
@@ -285,7 +285,7 @@ export default class Screen extends ScreenBase {
   passwordError = signal("");
   liveStatus = signal("");
 
-  submit() {
+  async submit() {
     if (this.submitting()) return;
 
     const email = (this.email() || "").trim();
@@ -317,19 +317,28 @@ export default class Screen extends ScreenBase {
     this.submitting.set(true);
     this.liveStatus.set("Creating your account.");
 
-    setTimeout(() => {
-      if (this.takenEmails.indexOf(email.toLowerCase()) !== -1) {
-        this.submitting.set(false);
-        this.emailTaken.set(true);
-        this.emailError.set("That email already has an account on book2 angular nestjs.");
-        this.liveStatus.set("Account not created. That email is already in use.");
-        return;
-      }
-      this.savedEmail.set(email);
+    const { data, error } = await api.POST("/auth/signup", {
+      body: { email, password },
+    });
+
+    if (error) {
       this.submitting.set(false);
-      this.done.set(true);
-      this.password.set("");
-      this.liveStatus.set("Account created. You are signed in.");
-    }, 700);
+      if (error.code === "EMAIL_ALREADY_IN_USE") {
+        this.emailTaken.set(true);
+        this.emailError.set(error.message);
+        this.liveStatus.set("Account not created. That email is already in use.");
+      } else {
+        this.emailError.set(error.message);
+        this.liveStatus.set("Account not created. " + error.message);
+      }
+      return;
+    }
+
+    setSessionToken(data.token);
+    this.savedEmail.set(data.email);
+    this.submitting.set(false);
+    this.done.set(true);
+    this.password.set("");
+    this.liveStatus.set("Account created. You are signed in.");
   }
 }

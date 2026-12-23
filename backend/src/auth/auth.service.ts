@@ -1,0 +1,45 @@
+/**
+ * Auth logic for US-001: sign up with email and password.
+ */
+import { HttpException, Injectable } from "@nestjs/common";
+import * as bcrypt from "bcrypt";
+
+import { ERRORS } from "../errors";
+import { createSession, createUser, findUserByEmail } from "../persistence/repository";
+import { SignupRequestDto, SignupResponseDto } from "./dto/signup.dto";
+
+const BCRYPT_SALT_ROUNDS = 10;
+const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
+
+@Injectable()
+export class AuthService {
+  async signup(body: SignupRequestDto): Promise<SignupResponseDto> {
+    const email = body?.email;
+    const password = body?.password;
+
+    if (!email) {
+      throw errorResponse(ERRORS.EMAIL_REQUIRED);
+    }
+    if (!password) {
+      throw errorResponse(ERRORS.PASSWORD_REQUIRED);
+    }
+
+    const existing = await findUserByEmail(email);
+    if (existing) {
+      throw errorResponse(ERRORS.EMAIL_ALREADY_IN_USE);
+    }
+
+    const password_hash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+    const user = await createUser({ email, password_hash });
+
+    const token = crypto.randomUUID();
+    const expires_at = new Date(Date.now() + SESSION_DURATION_MS);
+    await createSession({ user_id: user.id, token, expires_at });
+
+    return { token, userId: user.id, email: user.email };
+  }
+}
+
+function errorResponse(error: { status: number; code: string; message: string }): HttpException {
+  return new HttpException({ code: error.code, message: error.message }, error.status);
+}

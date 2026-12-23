@@ -6,22 +6,36 @@
  * Every handler is a stub returning a placeholder. The shape comes from the approved
  * API spec; the behaviour does not exist yet.
  */
-import { Controller, Delete, Get, HttpCode, Patch, Post } from "@nestjs/common";
-import { ApiOperation } from "@nestjs/swagger";
+import { Body, Controller, Delete, Get, HttpCode, Patch, Post } from "@nestjs/common";
+import {
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiOperation,
+} from "@nestjs/swagger";
 
+import { AuthService } from "../auth/auth.service";
+import { SignupRequestDto, SignupResponseDto } from "../auth/dto/signup.dto";
+import { ErrorDto } from "../errors";
 import { notImplemented } from "../stubs";
 
 @Controller()
 export class ApiController {
+  constructor(private readonly authService: AuthService) {}
+
   /** Create an account with email and password (both required, email must be unused) and sign in immediately. */
   @ApiOperation({
     operationId: "post_auth_signup",
     summary:
       "Create an account with email and password (both required, email must be unused) and sign in immediately.",
   })
+  @ApiCreatedResponse({ type: SignupResponseDto })
+  @ApiBadRequestResponse({ type: ErrorDto })
+  @ApiConflictResponse({ type: ErrorDto })
+  @HttpCode(201)
   @Post("/auth/signup")
-  postAuthSignup(): Record<string, string> {
-    return notImplemented("POST /auth/signup");
+  async postAuthSignup(@Body() body: SignupRequestDto): Promise<SignupResponseDto> {
+    return this.authService.signup(body);
   }
 
   /** Sign in with email and password; returns an opaque session token in the body. */

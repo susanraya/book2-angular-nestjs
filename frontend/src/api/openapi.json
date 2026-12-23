@@ -14,6 +14,204 @@
           "Health"
         ]
       }
+    },
+    "/auth/signup": {
+      "post": {
+        "operationId": "post_auth_signup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create an account with email and password (both required, email must be unused) and sign in immediately.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/auth/signin": {
+      "post": {
+        "operationId": "post_auth_signin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign in with email and password; returns an opaque session token in the body.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/auth/signout": {
+      "post": {
+        "operationId": "post_auth_signout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "End the current session by revoking the presented token.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/shelves": {
+      "get": {
+        "operationId": "get_shelves",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List the signed-in person's shelves for the dashboard.",
+        "tags": [
+          "Api"
+        ]
+      },
+      "post": {
+        "operationId": "post_shelves",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create a shelf; name required, at most 100 chars, unique per person.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/shelves/{shelfId}": {
+      "delete": {
+        "operationId": "delete_shelves_shelfid",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete one of the person's shelves and all its books.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/shelves/{shelfId}/books": {
+      "get": {
+        "operationId": "get_shelves_shelfid_books",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List books on one of the person's shelves, newest-first, with title, author and read status.",
+        "tags": [
+          "Api"
+        ]
+      },
+      "post": {
+        "operationId": "post_shelves_shelfid_books",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add a book (title and author required) to a shelf below capacity; starts unread.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/books/{bookId}/read": {
+      "patch": {
+        "operationId": "patch_books_bookid_read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Mark one of the person's books as read or not read.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/books/{bookId}/move": {
+      "patch": {
+        "operationId": "patch_books_bookid_move",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Move a book to another of the person's shelves that is below capacity, keeping title, author and read status.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/books/{bookId}": {
+      "delete": {
+        "operationId": "delete_books_bookid",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete one of the person's books.",
+        "tags": [
+          "Api"
+        ]
+      }
     }
   },
   "info": {
@@ -25,6 +223,63 @@
   "tags": [],
   "servers": [],
   "components": {
-    "schemas": {}
+    "schemas": {
+      "SignupRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email address for the new account."
+          },
+          "password": {
+            "type": "string",
+            "description": "The plain text password for the new account."
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "SignupResponseDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The opaque session token the person is now signed in with."
+          },
+          "userId": {
+            "type": "string",
+            "description": "The id of the new user's account."
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address of the new account."
+          }
+        },
+        "required": [
+          "token",
+          "userId",
+          "email"
+        ]
+      },
+      "ErrorDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "A stable machine-readable error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "A short, human-readable message."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    }
   }
 }
