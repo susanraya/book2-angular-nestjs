@@ -1,3 +1,8 @@
+import { inject } from "@angular/core";
+import { Router, type CanActivateFn } from "@angular/router";
+
+import { getSessionToken } from "@/lib/api";
+
 /**
  * `navigate(route)` in the preview moved between screens by their route slug. Here it is
  * real routing, so the slug the screen was written against becomes the path the router
@@ -22,3 +27,13 @@ export function toPath(route: string): string {
       .join("/")
   );
 }
+
+/**
+ * Guards a route that requires a signed-in session: with no session token (just signed
+ * out, or never signed in) it sends the router to the Sign in screen instead of letting
+ * the protected page load.
+ */
+export const requireSessionGuard: CanActivateFn = () => {
+  if (getSessionToken()) return true;
+  return inject(Router).parseUrl(toPath("sign-in"));
+};

@@ -186,7 +186,7 @@ export default class Screen extends ScreenBase {
   password = signal("");
   stay = signal(false);
   reveal = signal(false);
-  notice = signal(true);
+  notice = signal(false);
   status = signal("idle");
   attempts = signal(0);
   formError = signal("");

@@ -24,4 +24,9 @@ export const ERRORS = {
     code: "INVALID_CREDENTIALS",
     message: "Invalid email or password.",
   },
+  NOT_SIGNED_IN: {
+    status: 401,
+    code: "NOT_SIGNED_IN",
+    message: "You must be signed in to do this.",
+  },
 } as const;

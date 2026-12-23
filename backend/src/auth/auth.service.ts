@@ -5,7 +5,13 @@ import { HttpException, Injectable } from "@nestjs/common";
 import * as bcrypt from "bcrypt";
 
 import { ERRORS } from "../errors";
-import { createSession, createUser, findUserByEmail } from "../persistence/repository";
+import {
+  createSession,
+  createUser,
+  deleteSessionByToken,
+  findSessionByToken,
+  findUserByEmail,
+} from "../persistence/repository";
 import { SigninRequestDto, SigninResponseDto } from "./dto/signin.dto";
 import { SignupRequestDto, SignupResponseDto } from "./dto/signup.dto";
 
@@ -64,6 +70,34 @@ export class AuthService {
 
     return { token, userId: user.id, email: user.email };
   }
+
+  /** Revoke the presented session token (NFR-002: also rejects an idle-expired one). */
+  async signout(token: string | undefined): Promise<void> {
+    if (!token) {
+      throw errorResponse(ERRORS.NOT_SIGNED_IN);
+    }
+
+    const session = await findSessionByToken(token);
+    if (!session) {
+      throw errorResponse(ERRORS.NOT_SIGNED_IN);
+    }
+
+    if (session.expires_at.getTime() <= Date.now()) {
+      await deleteSessionByToken(token);
+      throw errorResponse(ERRORS.NOT_SIGNED_IN);
+    }
+
+    await deleteSessionByToken(token);
+  }
+}
+
+/** Extracts the bearer token from an `Authorization: Bearer <token>` header, if present. */
+export function bearerToken(header: string | undefined): string | undefined {
+  if (!header) {
+    return undefined;
+  }
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+  return match ? match[1] : undefined;
 }
 
 function errorResponse(error: { status: number; code: string; message: string }): HttpException {

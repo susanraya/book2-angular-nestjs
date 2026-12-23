@@ -3,6 +3,8 @@
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
+import { api } from "@/api/client";
+import { clearSessionToken } from "@/lib/api";
 import { ScreenBase } from "@/lib/screen-base";
 import { UI_KIT } from "@/lib/ui";
 const template = `
@@ -31,7 +33,7 @@ const template = `
       <div class="flex items-center gap-[12px]">
         <ui-avatar name="Susan Raya"></ui-avatar>
         <p class="hidden text-[15px] sm:block" [style.color]="muted">susan.raya&#64;quorq.ai</p>
-        <button uiButton variant="secondary" size="sm" class="min-h-[44px]" (click)="navigate('sign-in')">Sign out</button>
+        <button uiButton variant="secondary" size="sm" class="min-h-[44px]" (click)="signOut()">Sign out</button>
       </div>
     </header>
 
@@ -341,6 +343,18 @@ export default class Screen extends ScreenBase {
     this.shelves.set(this.shelves().filter((s) => s.id !== shelf.id));
     this.confirmId.set("");
     this.notice.set("Deleted " + shelf.name + " and its " + shelf.books + " books.");
+  }
+
+  async signOut() {
+    try {
+      await api.POST("/auth/signout");
+    } catch {
+      // The session ends locally either way: an unreachable server should not trap
+      // someone on a device they meant to sign out of.
+    } finally {
+      clearSessionToken();
+      this.navigate("sign-in");
+    }
   }
 
   retrySync() {

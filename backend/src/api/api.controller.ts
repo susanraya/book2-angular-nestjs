@@ -6,17 +6,18 @@
  * Every handler is a stub returning a placeholder. The shape comes from the approved
  * API spec; the behaviour does not exist yet.
  */
-import { Body, Controller, Delete, Get, HttpCode, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Headers, HttpCode, Patch, Post } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 
-import { AuthService } from "../auth/auth.service";
+import { AuthService, bearerToken } from "../auth/auth.service";
 import { SigninRequestDto, SigninResponseDto } from "../auth/dto/signin.dto";
 import { SignupRequestDto, SignupResponseDto } from "../auth/dto/signup.dto";
 import { ErrorDto } from "../errors";
@@ -59,10 +60,12 @@ export class ApiController {
     operationId: "post_auth_signout",
     summary: "End the current session by revoking the presented token.",
   })
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse({ type: ErrorDto })
   @HttpCode(204)
   @Post("/auth/signout")
-  postAuthSignout(): Record<string, string> {
-    return notImplemented("POST /auth/signout");
+  async postAuthSignout(@Headers("authorization") authorization?: string): Promise<void> {
+    await this.authService.signout(bearerToken(authorization));
   }
 
   /** List the signed-in person's shelves for the dashboard. */
