@@ -199,6 +199,20 @@ export interface components {
             /** @description A short, human-readable message. */
             message: string;
         };
+        SigninRequestDto: {
+            /** @description The email address of the account to sign in to. */
+            email: string;
+            /** @description The plain text password of the account to sign in to. */
+            password: string;
+        };
+        SigninResponseDto: {
+            /** @description The opaque session token the person is now signed in with. */
+            token: string;
+            /** @description The id of the signed-in user's account. */
+            userId: string;
+            /** @description The email address of the signed-in account. */
+            email: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -271,13 +285,27 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SigninRequestDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SigninResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
             };
         };
     };

@@ -3,6 +3,8 @@
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 import { ScreenBase } from "@/lib/screen-base";
 import { UI_KIT } from "@/lib/ui";
 const template = `
@@ -216,7 +218,7 @@ export default class Screen extends ScreenBase {
     return "color-mix(in srgb, " + this.brand.primaryColor + " 6%, transparent)";
   }
 
-  signIn() {
+  async signIn() {
     if (this.busy()) return;
     const email = (this.email() || "").trim();
     const password = this.password() || "";
@@ -232,18 +234,19 @@ export default class Screen extends ScreenBase {
     if (errors.email || errors.password) return;
 
     this.status.set("signing-in");
-    setTimeout(() => {
-      if (password.length < 8) {
-        this.status.set("idle");
-        this.attempts.update((n) => n + 1);
-        this.formError.set(
-          "That email and password do not match an account. Both are kept exactly as typed, so check for a stray capital or space.",
-        );
-        return;
-      }
-      this.notice.set(false);
-      this.status.set("signed-in");
-      setTimeout(() => this.navigate("shelves"), 700);
-    }, 800);
+
+    const { data, error } = await api.POST("/auth/signin", { body: { email, password } });
+
+    if (error) {
+      this.status.set("idle");
+      this.attempts.update((n) => n + 1);
+      this.formError.set(error.message);
+      return;
+    }
+
+    setSessionToken(data.token);
+    this.notice.set(false);
+    this.status.set("signed-in");
+    setTimeout(() => this.navigate("shelves"), 700);
   }
 }

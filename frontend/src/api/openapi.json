@@ -71,9 +71,36 @@
       "post": {
         "operationId": "post_auth_signin",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SigninRequestDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigninResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
           }
         },
         "summary": "Sign in with email and password; returns an opaque session token in the body.",
@@ -278,6 +305,45 @@
         "required": [
           "code",
           "message"
+        ]
+      },
+      "SigninRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email address of the account to sign in to."
+          },
+          "password": {
+            "type": "string",
+            "description": "The plain text password of the account to sign in to."
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "SigninResponseDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The opaque session token the person is now signed in with."
+          },
+          "userId": {
+            "type": "string",
+            "description": "The id of the signed-in user's account."
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address of the signed-in account."
+          }
+        },
+        "required": [
+          "token",
+          "userId",
+          "email"
         ]
       }
     }

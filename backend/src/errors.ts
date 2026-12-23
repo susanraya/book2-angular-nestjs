@@ -19,4 +19,9 @@ export const ERRORS = {
     code: "EMAIL_ALREADY_IN_USE",
     message: "An account with this email already exists.",
   },
+  INVALID_CREDENTIALS: {
+    status: 401,
+    code: "INVALID_CREDENTIALS",
+    message: "Invalid email or password.",
+  },
 } as const;

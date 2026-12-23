@@ -11,10 +11,13 @@ import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiOkResponse,
   ApiOperation,
+  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 
 import { AuthService } from "../auth/auth.service";
+import { SigninRequestDto, SigninResponseDto } from "../auth/dto/signin.dto";
 import { SignupRequestDto, SignupResponseDto } from "../auth/dto/signup.dto";
 import { ErrorDto } from "../errors";
 import { notImplemented } from "../stubs";
@@ -43,10 +46,12 @@ export class ApiController {
     operationId: "post_auth_signin",
     summary: "Sign in with email and password; returns an opaque session token in the body.",
   })
+  @ApiOkResponse({ type: SigninResponseDto })
+  @ApiUnauthorizedResponse({ type: ErrorDto })
   @HttpCode(200)
   @Post("/auth/signin")
-  postAuthSignin(): Record<string, string> {
-    return notImplemented("POST /auth/signin");
+  async postAuthSignin(@Body() body: SigninRequestDto): Promise<SigninResponseDto> {
+    return this.authService.signin(body);
   }
 
   /** End the current session by revoking the presented token. */
