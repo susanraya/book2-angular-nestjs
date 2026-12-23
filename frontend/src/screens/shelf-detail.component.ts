@@ -1,5 +1,5 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
@@ -345,76 +345,176 @@ export default class Screen extends ScreenBase {
   MAX = 50;
   skeletons = [1, 2, 3, 4];
 
-  shelfId = signal('s1');
-  status = signal('ready');
+  shelfId = signal("s1");
+  status = signal("ready");
   retried = signal(false);
-  query = signal('');
-  tab = signal('all');
-  newTitle = signal('');
-  newAuthor = signal('');
-  titleError = signal('');
-  authorError = signal('');
-  formNotice = signal('');
-  toast = signal('');
+  query = signal("");
+  tab = signal("all");
+  newTitle = signal("");
+  newAuthor = signal("");
+  titleError = signal("");
+  authorError = signal("");
+  formNotice = signal("");
+  toast = signal("");
   moveFor = signal(null);
-  moveTarget = signal('');
-  moveError = signal('');
+  moveTarget = signal("");
+  moveError = signal("");
   deleteFor = signal(null);
   seq = 200;
 
   shelves = signal([
-    { id: 's1', name: 'To Read', total: 7, created: '3 November 2026' },
-    { id: 's2', name: 'Finished 2026', total: 50, created: '2 January 2026' },
-    { id: 's3', name: 'Lent to friends', total: 0, created: '19 December 2026' },
-    { id: 's4', name: 'Signed copies', total: 4, created: '7 August 2026' },
-    { id: 's5', name: 'Wishlist', total: 0, created: '14 May 2026' }
+    { id: "s1", name: "To Read", total: 7, created: "3 November 2026" },
+    { id: "s2", name: "Finished 2026", total: 50, created: "2 January 2026" },
+    { id: "s3", name: "Lent to friends", total: 0, created: "19 December 2026" },
+    { id: "s4", name: "Signed copies", total: 4, created: "7 August 2026" },
+    { id: "s5", name: "Wishlist", total: 0, created: "14 May 2026" },
   ]);
 
   data = signal({
     s1: [
-      { id: 'b1', title: 'The Bee Sting', author: 'Paul Murray', is_read: false, added: '21 Dec 2026' },
-      { id: 'b2', title: 'Orbital', author: 'Samantha Harvey', is_read: true, added: '18 Dec 2026' },
-      { id: 'b3', title: 'Birnam Wood', author: 'Eleanor Catton', is_read: false, added: '16 Dec 2026' },
-      { id: 'b4', title: 'The Wager', author: 'David Grann', is_read: true, added: '12 Dec 2026' },
-      { id: 'b5', title: 'Piranesi', author: 'Susanna Clarke', is_read: false, added: '9 Dec 2026' },
-      { id: 'b6', title: 'Small Things Like These', author: 'Claire Keegan', is_read: true, added: '5 Dec 2026' },
-      { id: 'b7', title: 'Trust', author: 'Hernan Diaz', is_read: false, added: '1 Dec 2026' }
+      {
+        id: "b1",
+        title: "The Bee Sting",
+        author: "Paul Murray",
+        is_read: false,
+        added: "21 Dec 2026",
+      },
+      {
+        id: "b2",
+        title: "Orbital",
+        author: "Samantha Harvey",
+        is_read: true,
+        added: "18 Dec 2026",
+      },
+      {
+        id: "b3",
+        title: "Birnam Wood",
+        author: "Eleanor Catton",
+        is_read: false,
+        added: "16 Dec 2026",
+      },
+      { id: "b4", title: "The Wager", author: "David Grann", is_read: true, added: "12 Dec 2026" },
+      {
+        id: "b5",
+        title: "Piranesi",
+        author: "Susanna Clarke",
+        is_read: false,
+        added: "9 Dec 2026",
+      },
+      {
+        id: "b6",
+        title: "Small Things Like These",
+        author: "Claire Keegan",
+        is_read: true,
+        added: "5 Dec 2026",
+      },
+      { id: "b7", title: "Trust", author: "Hernan Diaz", is_read: false, added: "1 Dec 2026" },
     ],
     s2: [
-      { id: 'b10', title: 'Demon Copperhead', author: 'Barbara Kingsolver', is_read: true, added: '20 Dec 2026' },
-      { id: 'b11', title: 'The Covenant of Water', author: 'Abraham Verghese', is_read: true, added: '14 Dec 2026' },
-      { id: 'b12', title: 'Tomorrow, and Tomorrow, and Tomorrow', author: 'Gabrielle Zevin', is_read: true, added: '8 Dec 2026' },
-      { id: 'b13', title: 'Klara and the Sun', author: 'Kazuo Ishiguro', is_read: true, added: '2 Dec 2026' },
-      { id: 'b14', title: 'The Secret History', author: 'Donna Tartt', is_read: true, added: '27 Nov 2026' },
-      { id: 'b15', title: 'North Woods', author: 'Daniel Mason', is_read: true, added: '19 Nov 2026' },
-      { id: 'b16', title: 'Stoner', author: 'John Williams', is_read: true, added: '11 Nov 2026' },
-      { id: 'b17', title: 'Chain-Gang All-Stars', author: 'Nana Kwame Adjei-Brenyah', is_read: false, added: '3 Nov 2026' }
+      {
+        id: "b10",
+        title: "Demon Copperhead",
+        author: "Barbara Kingsolver",
+        is_read: true,
+        added: "20 Dec 2026",
+      },
+      {
+        id: "b11",
+        title: "The Covenant of Water",
+        author: "Abraham Verghese",
+        is_read: true,
+        added: "14 Dec 2026",
+      },
+      {
+        id: "b12",
+        title: "Tomorrow, and Tomorrow, and Tomorrow",
+        author: "Gabrielle Zevin",
+        is_read: true,
+        added: "8 Dec 2026",
+      },
+      {
+        id: "b13",
+        title: "Klara and the Sun",
+        author: "Kazuo Ishiguro",
+        is_read: true,
+        added: "2 Dec 2026",
+      },
+      {
+        id: "b14",
+        title: "The Secret History",
+        author: "Donna Tartt",
+        is_read: true,
+        added: "27 Nov 2026",
+      },
+      {
+        id: "b15",
+        title: "North Woods",
+        author: "Daniel Mason",
+        is_read: true,
+        added: "19 Nov 2026",
+      },
+      { id: "b16", title: "Stoner", author: "John Williams", is_read: true, added: "11 Nov 2026" },
+      {
+        id: "b17",
+        title: "Chain-Gang All-Stars",
+        author: "Nana Kwame Adjei-Brenyah",
+        is_read: false,
+        added: "3 Nov 2026",
+      },
     ],
     s3: [],
     s4: [
-      { id: 'b20', title: 'Lincoln in the Bardo', author: 'George Saunders', is_read: true, added: '17 Dec 2026' },
-      { id: 'b21', title: 'Shuggie Bain', author: 'Douglas Stuart', is_read: false, added: '10 Dec 2026' },
-      { id: 'b22', title: 'Normal People', author: 'Sally Rooney', is_read: true, added: '29 Nov 2026' },
-      { id: 'b23', title: 'Girl, Woman, Other', author: 'Bernardine Evaristo', is_read: false, added: '21 Nov 2026' }
+      {
+        id: "b20",
+        title: "Lincoln in the Bardo",
+        author: "George Saunders",
+        is_read: true,
+        added: "17 Dec 2026",
+      },
+      {
+        id: "b21",
+        title: "Shuggie Bain",
+        author: "Douglas Stuart",
+        is_read: false,
+        added: "10 Dec 2026",
+      },
+      {
+        id: "b22",
+        title: "Normal People",
+        author: "Sally Rooney",
+        is_read: true,
+        added: "29 Nov 2026",
+      },
+      {
+        id: "b23",
+        title: "Girl, Woman, Other",
+        author: "Bernardine Evaristo",
+        is_read: false,
+        added: "21 Nov 2026",
+      },
     ],
-    s5: []
+    s5: [],
   });
 
-  current = computed(() => this.shelves().find((s) => s.id === this.shelfId()) || this.shelves()[0]);
+  current = computed(
+    () => this.shelves().find((s) => s.id === this.shelfId()) || this.shelves()[0],
+  );
   books = computed(() => this.data()[this.shelfId()] || []);
   isFull = computed(() => this.current().total >= this.MAX);
   remaining = computed(() => Math.max(0, this.MAX - this.current().total));
-  fillPct = computed(() => Math.round((this.current().total / this.MAX) * 100) + '%');
+  fillPct = computed(() => Math.round((this.current().total / this.MAX) * 100) + "%");
   readCount = computed(() => this.books().filter((b) => b.is_read).length);
-  otherShelves = computed(() => this.shelves().filter((s) => s.id !== this.shelfId() && s.id !== 's5'));
+  otherShelves = computed(() =>
+    this.shelves().filter((s) => s.id !== this.shelfId() && s.id !== "s5"),
+  );
 
   tabs = computed(() => {
     const all = this.books().length;
     const read = this.readCount();
     return [
-      { value: 'all', label: 'All ' + all },
-      { value: 'unread', label: 'Unread ' + (all - read) },
-      { value: 'read', label: 'Read ' + read }
+      { value: "all", label: "All " + all },
+      { value: "unread", label: "Unread " + (all - read) },
+      { value: "read", label: "Read " + read },
     ];
   });
 
@@ -422,7 +522,7 @@ export default class Screen extends ScreenBase {
     const q = this.query().trim().toLowerCase();
     const t = this.tab();
     return this.books().filter((b) => {
-      const byTab = t === 'all' || (t === 'read' ? b.is_read : !b.is_read);
+      const byTab = t === "all" || (t === "read" ? b.is_read : !b.is_read);
       const byQuery = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
       return byTab && byQuery;
     });
@@ -431,32 +531,32 @@ export default class Screen extends ScreenBase {
   closePanels() {
     this.moveFor.set(null);
     this.deleteFor.set(null);
-    this.moveError.set('');
+    this.moveError.set("");
   }
 
   clearFilters() {
-    this.query.set('');
-    this.tab.set('all');
+    this.query.set("");
+    this.tab.set("all");
   }
 
   focusTitle() {
-    const el = document.getElementById('book-title');
+    const el = document.getElementById("book-title");
     if (el) el.focus();
   }
 
   selectShelf(id) {
     this.shelfId.set(id);
     this.closePanels();
-    this.toast.set('');
-    this.formNotice.set('');
-    this.query.set('');
-    this.tab.set('all');
-    this.status.set('loading');
+    this.toast.set("");
+    this.formNotice.set("");
+    this.query.set("");
+    this.tab.set("all");
+    this.status.set("loading");
     setTimeout(() => {
       if (this.shelfId() !== id) return;
-      if (id === 's5') this.status.set('notfound');
-      else if (id === 's4' && !this.retried()) this.status.set('error');
-      else this.status.set('ready');
+      if (id === "s5") this.status.set("notfound");
+      else if (id === "s4" && !this.retried()) this.status.set("error");
+      else this.status.set("ready");
     }, 420);
   }
 
@@ -468,44 +568,53 @@ export default class Screen extends ScreenBase {
   addBook() {
     const t = this.newTitle().trim();
     const a = this.newAuthor().trim();
-    this.titleError.set(t ? '' : 'Enter the book title.');
-    this.authorError.set(a ? '' : 'Enter the author.');
-    this.formNotice.set('');
+    this.titleError.set(t ? "" : "Enter the book title.");
+    this.authorError.set(a ? "" : "Enter the author.");
+    this.formNotice.set("");
     if (!t || !a) return;
     if (this.isFull()) {
-      this.formNotice.set(this.current().name + ' is full at ' + this.MAX + ' books. Delete or move one, then add this book.');
+      this.formNotice.set(
+        this.current().name +
+          " is full at " +
+          this.MAX +
+          " books. Delete or move one, then add this book.",
+      );
       return;
     }
-    const id = 'n' + ++this.seq;
+    const id = "n" + ++this.seq;
     const key = this.shelfId();
-    const book = { id: id, title: t, author: a, is_read: false, added: 'just now' };
+    const book = { id: id, title: t, author: a, is_read: false, added: "just now" };
     this.data.update((d) => {
       const next = Object.assign({}, d);
       next[key] = [book].concat(d[key] || []);
       return next;
     });
-    this.shelves.update((list) => list.map((s) => (s.id === key ? Object.assign({}, s, { total: s.total + 1 }) : s)));
-    this.newTitle.set('');
-    this.newAuthor.set('');
-    this.query.set('');
-    this.tab.set('all');
-    this.toast.set('Added "' + t + '" to ' + this.current().name + '. It starts as unread.');
+    this.shelves.update((list) =>
+      list.map((s) => (s.id === key ? Object.assign({}, s, { total: s.total + 1 }) : s)),
+    );
+    this.newTitle.set("");
+    this.newAuthor.set("");
+    this.query.set("");
+    this.tab.set("all");
+    this.toast.set('Added "' + t + '" to ' + this.current().name + ". It starts as unread.");
   }
 
   toggleRead(b) {
     const key = this.shelfId();
     this.data.update((d) => {
       const next = Object.assign({}, d);
-      next[key] = d[key].map((x) => (x.id === b.id ? Object.assign({}, x, { is_read: !x.is_read }) : x));
+      next[key] = d[key].map((x) =>
+        x.id === b.id ? Object.assign({}, x, { is_read: !x.is_read }) : x,
+      );
       return next;
     });
-    this.toast.set('"' + b.title + '" is now ' + (b.is_read ? 'unread' : 'read') + '.');
+    this.toast.set('"' + b.title + '" is now ' + (b.is_read ? "unread" : "read") + ".");
   }
 
   openMove(b) {
     this.deleteFor.set(null);
-    this.moveError.set('');
-    this.moveTarget.set('');
+    this.moveError.set("");
+    this.moveTarget.set("");
     this.moveFor.set(this.moveFor() === b.id ? null : b.id);
   }
 
@@ -517,12 +626,12 @@ export default class Screen extends ScreenBase {
   confirmMove(b) {
     const targetId = this.moveTarget();
     if (!targetId) {
-      this.moveError.set('Choose the shelf to move it to.');
+      this.moveError.set("Choose the shelf to move it to.");
       return;
     }
     const target = this.shelves().find((s) => s.id === targetId);
     if (target.total >= this.MAX) {
-      this.moveError.set(target.name + ' is full. A shelf holds at most ' + this.MAX + ' books.');
+      this.moveError.set(target.name + " is full. A shelf holds at most " + this.MAX + " books.");
       return;
     }
     const from = this.shelfId();
@@ -537,10 +646,18 @@ export default class Screen extends ScreenBase {
         if (s.id === from) return Object.assign({}, s, { total: s.total - 1 });
         if (s.id === targetId) return Object.assign({}, s, { total: s.total + 1 });
         return s;
-      })
+      }),
     );
     this.closePanels();
-    this.toast.set('Moved "' + b.title + '" to ' + target.name + '. It stays marked ' + (b.is_read ? 'read' : 'unread') + '.');
+    this.toast.set(
+      'Moved "' +
+        b.title +
+        '" to ' +
+        target.name +
+        ". It stays marked " +
+        (b.is_read ? "read" : "unread") +
+        ".",
+    );
   }
 
   deleteBook(b) {
@@ -550,8 +667,10 @@ export default class Screen extends ScreenBase {
       next[key] = d[key].filter((x) => x.id !== b.id);
       return next;
     });
-    this.shelves.update((list) => list.map((s) => (s.id === key ? Object.assign({}, s, { total: s.total - 1 }) : s)));
+    this.shelves.update((list) =>
+      list.map((s) => (s.id === key ? Object.assign({}, s, { total: s.total - 1 }) : s)),
+    );
     this.closePanels();
-    this.toast.set('Deleted "' + b.title + '" from ' + this.current().name + '.');
+    this.toast.set('Deleted "' + b.title + '" from ' + this.current().name + ".");
   }
 }

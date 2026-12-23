@@ -16,7 +16,8 @@ export class ApiController {
   /** Create an account with email and password (both required, email must be unused) and sign in immediately. */
   @ApiOperation({
     operationId: "post_auth_signup",
-    summary: "Create an account with email and password (both required, email must be unused) and sign in immediately.",
+    summary:
+      "Create an account with email and password (both required, email must be unused) and sign in immediately.",
   })
   @Post("/auth/signup")
   postAuthSignup(): Record<string, string> {
@@ -79,7 +80,8 @@ export class ApiController {
   /** List books on one of the person's shelves, newest-first, with title, author and read status. */
   @ApiOperation({
     operationId: "get_shelves_shelfid_books",
-    summary: "List books on one of the person's shelves, newest-first, with title, author and read status.",
+    summary:
+      "List books on one of the person's shelves, newest-first, with title, author and read status.",
   })
   @Get("/shelves/:shelfId/books")
   getShelvesShelfidBooks(): Record<string, string> {
@@ -109,7 +111,8 @@ export class ApiController {
   /** Move a book to another of the person's shelves that is below capacity, keeping title, author and read status. */
   @ApiOperation({
     operationId: "patch_books_bookid_move",
-    summary: "Move a book to another of the person's shelves that is below capacity, keeping title, author and read status.",
+    summary:
+      "Move a book to another of the person's shelves that is below capacity, keeping title, author and read status.",
   })
   @Patch("/books/:bookId/move")
   patchBooksBookidMove(): Record<string, string> {

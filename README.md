@@ -29,3 +29,10 @@ npm test
 npm run lint
 npm run format
 ```
+
+All data (accounts, shelves and books) is stored in PostgreSQL. Copy `.env.example` to
+`.env` to set `DATABASE_URL` (a placeholder in source, a real connection string in your
+environment) and `MAX_BOOKS_PER_SHELF` (default 50). With no `DATABASE_URL`, the backend
+runs against an in-memory PostgreSQL that keeps nothing between restarts -- useful for a
+quick local run and for the test suite, never for real data. See `backend/README.md` for
+details.
