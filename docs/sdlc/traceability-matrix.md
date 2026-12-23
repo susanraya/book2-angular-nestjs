@@ -9,9 +9,9 @@ Built from recorded links, not written by a model: requirement key → plan item
 <!-- sdlc:auto:start matrix -->
 | Requirement | Epic | Title | Plan items | Sprint | Design | Code | Commits | Ticket | Test step | Tests | Result | AC tests | Deployed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| US-001 | EPIC-001 | Sign up with email and password | US-001 | 1 | POST /auth/signup, api, db, users, web | — | — | not started | not run | 0 | No tests | 0/3 tested · 0/3 passing | — |
-| US-002 | EPIC-001 | Sign in to my account | US-002 | 1 | POST /auth/signin, api, db, sessions, users, web | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
-| US-003 | EPIC-001 | Sign out | US-003 | 1 | POST /auth/signout, api, sessions, web | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
+| US-001 | EPIC-001 | Sign up with email and password | US-001 | 1 | POST /auth/signup, api, db, users, web | backend/src/api/api.controller.ts, backend/src/api/api.module.ts, backend/src/app.module.ts, backend/src/auth/auth.service.ts, backend/src/auth/dto/signup.dto.ts +7 more | 8938d53 | delivered | failed | 0 | No tests | 0/3 tested · 0/3 passing | f4d70558fa79 |
+| US-002 | EPIC-001 | Sign in to my account | US-002 | 1 | POST /auth/signin, api, db, sessions, users, web | backend/src/api/api.controller.ts, backend/src/auth/auth.service.ts, backend/src/auth/dto/signin.dto.ts, backend/src/errors.ts, backend/tests/integration/auth-signin.test.ts +5 more | 5e7a031 | delivered | succeeded | 0 | No tests | 0/2 tested · 0/2 passing | f4d70558fa79 |
+| US-003 | EPIC-001 | Sign out | US-003 | 1 | POST /auth/signout, api, sessions, web | backend/src/api/api.controller.ts, backend/src/auth/auth.service.ts, backend/src/errors.ts, backend/tests/integration/auth-signout.test.ts, backend/tests/unit/auth-signout.test.ts +9 more | fd29586 | delivered | succeeded | 0 | No tests | 0/2 tested · 0/2 passing | f4d70558fa79 |
 | US-004 | EPIC-001 | Signed-out visitors are restricted to the sign-in page | US-004 | 5 | api, sessions, web | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
 | US-005 | EPIC-001 | Sessions expire and no password reset flow exists | US-005 | 5 | api, sessions | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
 | US-006 | EPIC-002 | Create a shelf | US-006 | 2 | GET /shelves, POST /shelves, api, db, shelves, web | — | — | not started | not run | 0 | No tests | 0/4 tested · 0/4 passing | — |
@@ -27,7 +27,7 @@ Built from recorded links, not written by a model: requirement key → plan item
 | US-016 | EPIC-004 | See only my own shelves and books | US-016 | 4 | GET /shelves, GET /shelves/:shelfId/books, api, books, shelves, users | — | — | not started | not run | 0 | No tests | 0/1 tested · 0/1 passing | — |
 | US-017 | EPIC-004 | Another person's shelf or book appears as not found | US-017 | 4 | api, books, shelves | — | — | not started | not run | 0 | No tests | 0/1 tested · 0/1 passing | — |
 | US-018 | EPIC-005 | View my dashboard of shelves | US-018 | 4 | GET /shelves, api, shelves, web | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
-| US-019 | EPIC-006 | Persist all data in PostgreSQL | US-019 | 1 | api, books, db, sessions, shelves, users | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
+| US-019 | EPIC-006 | Persist all data in PostgreSQL | US-019 | 1 | api, books, db, sessions, shelves, users | .env.example, README.md, backend/README.md, backend/src/persistence/repository.ts, backend/src/schema.ts +3 more | b051bab | delivered | skipped | 0 | No tests | 0/2 tested · 0/2 passing | f4d70558fa79 |
 | US-020 | EPIC-006 | REST API for shelves and books | US-020 | 5 | DELETE /books/:bookId, DELETE /shelves/:shelfId, GET /shelves, GET /shelves/:shelfId/books, PATCH /books/:bookId/move, PATCH /books/:bookId/read, POST /auth/signin, POST /auth/signout, POST /auth/signup, POST /shelves, POST /shelves/:shelfId/books, api, books, shelves, users | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
 | US-021 | EPIC-006 | Basic setup documentation | US-021 | 5 | — | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
 <!-- sdlc:auto:end matrix -->
