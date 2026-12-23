@@ -1,8 +1,10 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 import { ScreenBase } from "@/lib/screen-base";
 import { UI_KIT } from "@/lib/ui";
 const template = `
@@ -180,57 +182,71 @@ const template = `
   template,
 })
 export default class Screen extends ScreenBase {
-  email = signal('');
-  password = signal('');
+  email = signal("");
+  password = signal("");
   stay = signal(false);
   reveal = signal(false);
-  notice = signal(true);
-  status = signal('idle');
+  notice = signal(false);
+  status = signal("idle");
   attempts = signal(0);
-  formError = signal('');
-  fieldErrors = signal({ email: '', password: '' });
+  formError = signal("");
+  fieldErrors = signal({ email: "", password: "" });
 
   emailError = computed(() => this.fieldErrors().email);
   passwordError = computed(() => this.fieldErrors().password);
-  busy = computed(() => this.status() === 'signing-in' || this.status() === 'signed-in');
+  busy = computed(() => this.status() === "signing-in" || this.status() === "signed-in");
   liveMessage = computed(() => {
-    if (this.status() === 'signing-in') return 'Checking your email and password.';
-    if (this.status() === 'signed-in') return 'Signed in. Opening My shelves.';
+    if (this.status() === "signing-in") return "Checking your email and password.";
+    if (this.status() === "signed-in") return "Signed in. Opening My shelves.";
     if (this.formError()) return this.formError();
-    return '';
+    return "";
   });
 
-  get mutedColor() { return this.brand.neutralColor; }
-  get glassBg() { return 'rgba(255, 255, 255, 0.62)'; }
-  get hairline() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 12%, transparent)'; }
-  get hairlineStrong() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 24%, transparent)'; }
-  get tintSoft() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 6%, transparent)'; }
+  get mutedColor() {
+    return this.brand.neutralColor;
+  }
+  get glassBg() {
+    return "rgba(255, 255, 255, 0.62)";
+  }
+  get hairline() {
+    return "color-mix(in srgb, " + this.brand.primaryColor + " 12%, transparent)";
+  }
+  get hairlineStrong() {
+    return "color-mix(in srgb, " + this.brand.primaryColor + " 24%, transparent)";
+  }
+  get tintSoft() {
+    return "color-mix(in srgb, " + this.brand.primaryColor + " 6%, transparent)";
+  }
 
-  signIn() {
+  async signIn() {
     if (this.busy()) return;
-    const email = (this.email() || '').trim();
-    const password = this.password() || '';
-    const errors = { email: '', password: '' };
+    const email = (this.email() || "").trim();
+    const password = this.password() || "";
+    const errors = { email: "", password: "" };
 
-    if (!email) errors.email = 'Enter the email you signed up with.';
-    else if (email.indexOf('@') < 1 || email.indexOf('.') < 0) errors.email = 'That is not a full email address yet.';
-    if (!password) errors.password = 'Enter your password.';
+    if (!email) errors.email = "Enter the email you signed up with.";
+    else if (email.indexOf("@") < 1 || email.indexOf(".") < 0)
+      errors.email = "That is not a full email address yet.";
+    if (!password) errors.password = "Enter your password.";
 
     this.fieldErrors.set(errors);
-    this.formError.set('');
+    this.formError.set("");
     if (errors.email || errors.password) return;
 
-    this.status.set('signing-in');
-    setTimeout(() => {
-      if (password.length < 8) {
-        this.status.set('idle');
-        this.attempts.update((n) => n + 1);
-        this.formError.set('That email and password do not match an account. Both are kept exactly as typed, so check for a stray capital or space.');
-        return;
-      }
-      this.notice.set(false);
-      this.status.set('signed-in');
-      setTimeout(() => this.navigate('shelves'), 700);
-    }, 800);
+    this.status.set("signing-in");
+
+    const { data, error } = await api.POST("/auth/signin", { body: { email, password } });
+
+    if (error) {
+      this.status.set("idle");
+      this.attempts.update((n) => n + 1);
+      this.formError.set(error.message);
+      return;
+    }
+
+    setSessionToken(data.token);
+    this.notice.set(false);
+    this.status.set("signed-in");
+    setTimeout(() => this.navigate("shelves"), 700);
   }
 }

@@ -1,8 +1,10 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import { Component, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 import { ScreenBase } from "@/lib/screen-base";
 import { UI_KIT } from "@/lib/ui";
 const template = `
@@ -251,57 +253,56 @@ const template = `
   template,
 })
 export default class Screen extends ScreenBase {
-  hairline = '1px solid rgba(23,23,23,0.12)';
-  glassShadow = 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px, rgba(255, 255, 255, 0.35) 0px 1px 0px 0px inset, rgba(109, 108, 103, 0.15) 0px -18px 28px -16px inset';
-  sessionEnds = '29 December 2026';
+  hairline = "1px solid rgba(23,23,23,0.12)";
+  glassShadow =
+    "rgba(0, 0, 0, 0.05) 0px 1px 2px 0px, rgba(255, 255, 255, 0.35) 0px 1px 0px 0px inset, rgba(109, 108, 103, 0.15) 0px -18px 28px -16px inset";
+  sessionEnds = "29 December 2026";
 
   spines = [
-    { id: 's1', w: 10, h: 62, tone: 'rgba(23,23,23,0.88)' },
-    { id: 's2', w: 7, h: 48, tone: 'rgba(23,23,23,0.42)' },
-    { id: 's3', w: 13, h: 70, tone: 'rgba(23,23,23,0.68)' },
-    { id: 's4', w: 8, h: 40, tone: 'rgba(23,23,23,0.28)' },
-    { id: 's5', w: 11, h: 56, tone: 'rgba(23,23,23,0.8)' },
-    { id: 's6', w: 7, h: 66, tone: 'rgba(23,23,23,0.5)' },
-    { id: 's7', w: 14, h: 44, tone: 'rgba(23,23,23,0.22)' }
+    { id: "s1", w: 10, h: 62, tone: "rgba(23,23,23,0.88)" },
+    { id: "s2", w: 7, h: 48, tone: "rgba(23,23,23,0.42)" },
+    { id: "s3", w: 13, h: 70, tone: "rgba(23,23,23,0.68)" },
+    { id: "s4", w: 8, h: 40, tone: "rgba(23,23,23,0.28)" },
+    { id: "s5", w: 11, h: 56, tone: "rgba(23,23,23,0.8)" },
+    { id: "s6", w: 7, h: 66, tone: "rgba(23,23,23,0.5)" },
+    { id: "s7", w: 14, h: 44, tone: "rgba(23,23,23,0.22)" },
   ];
 
   steps = [
-    { id: 'st1', text: 'Name a shelf, say To read or Finished 2026. The name sticks.' },
-    { id: 'st2', text: 'Add a book with its title and author. Both are needed.' },
-    { id: 'st3', text: 'Mark it read when you finish, or back to unread if you reread it.' }
+    { id: "st1", text: "Name a shelf, say To read or Finished 2026. The name sticks." },
+    { id: "st2", text: "Add a book with its title and author. Both are needed." },
+    { id: "st3", text: "Mark it read when you finish, or back to unread if you reread it." },
   ];
 
-  takenEmails = ['mira.hollis@fastmail.com', 'j.okonkwo@posteo.de', 'ruth.delaney@hey.com'];
-
-  email = signal('');
-  password = signal('');
+  email = signal("");
+  password = signal("");
   showPassword = signal(false);
   submitting = signal(false);
   done = signal(false);
-  savedEmail = signal('');
-  emailError = signal('');
+  savedEmail = signal("");
+  emailError = signal("");
   emailTaken = signal(false);
-  passwordError = signal('');
-  liveStatus = signal('');
+  passwordError = signal("");
+  liveStatus = signal("");
 
-  submit() {
+  async submit() {
     if (this.submitting()) return;
 
-    const email = (this.email() || '').trim();
-    const password = this.password() || '';
-    let emailMsg = '';
-    let passwordMsg = '';
+    const email = (this.email() || "").trim();
+    const password = this.password() || "";
+    let emailMsg = "";
+    let passwordMsg = "";
 
     if (!email) {
-      emailMsg = 'Enter the email you will sign in with. It is required.';
+      emailMsg = "Enter the email you will sign in with. It is required.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      emailMsg = 'That is not a usable email address. Check for a missing @ or a missing dot.';
+      emailMsg = "That is not a usable email address. Check for a missing @ or a missing dot.";
     }
 
     if (!password) {
-      passwordMsg = 'Choose a password. It is required.';
+      passwordMsg = "Choose a password. It is required.";
     } else if (password.length < 8) {
-      passwordMsg = 'Use at least 8 characters. This one has ' + password.length + '.';
+      passwordMsg = "Use at least 8 characters. This one has " + password.length + ".";
     }
 
     this.emailTaken.set(false);
@@ -309,26 +310,35 @@ export default class Screen extends ScreenBase {
     this.passwordError.set(passwordMsg);
 
     if (emailMsg || passwordMsg) {
-      this.liveStatus.set('Account not created. Fix the fields marked below.');
+      this.liveStatus.set("Account not created. Fix the fields marked below.");
       return;
     }
 
     this.submitting.set(true);
-    this.liveStatus.set('Creating your account.');
+    this.liveStatus.set("Creating your account.");
 
-    setTimeout(() => {
-      if (this.takenEmails.indexOf(email.toLowerCase()) !== -1) {
-        this.submitting.set(false);
-        this.emailTaken.set(true);
-        this.emailError.set('That email already has an account on book2 angular nestjs.');
-        this.liveStatus.set('Account not created. That email is already in use.');
-        return;
-      }
-      this.savedEmail.set(email);
+    const { data, error } = await api.POST("/auth/signup", {
+      body: { email, password },
+    });
+
+    if (error) {
       this.submitting.set(false);
-      this.done.set(true);
-      this.password.set('');
-      this.liveStatus.set('Account created. You are signed in.');
-    }, 700);
+      if (error.code === "EMAIL_ALREADY_IN_USE") {
+        this.emailTaken.set(true);
+        this.emailError.set(error.message);
+        this.liveStatus.set("Account not created. That email is already in use.");
+      } else {
+        this.emailError.set(error.message);
+        this.liveStatus.set("Account not created. " + error.message);
+      }
+      return;
+    }
+
+    setSessionToken(data.token);
+    this.savedEmail.set(data.email);
+    this.submitting.set(false);
+    this.done.set(true);
+    this.password.set("");
+    this.liveStatus.set("Account created. You are signed in.");
   }
 }
