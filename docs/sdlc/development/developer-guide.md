@@ -3,7 +3,7 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start status -->
-_Up to date._
+⚠ Last refresh failed: Agent output could not be parsed after repair: Expecting value: line 1 column 1 (char 0). Showing the guide from commit f4d7055.
 <!-- sdlc:auto:end status -->
 
 <!-- sdlc:auto:start source -->
