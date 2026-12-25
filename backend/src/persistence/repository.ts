@@ -136,7 +136,7 @@ export async function listBooksByShelf(shelf_id: string): Promise<Book[]> {
     .select()
     .from(books)
     .where(eq(books.shelf_id, shelf_id))
-    .orderBy(desc(books.created_at));
+    .orderBy(desc(books.created_at), desc(books.sequence));
 }
 
 export async function countBooksOnShelf(shelf_id: string): Promise<number> {

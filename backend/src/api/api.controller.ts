@@ -21,11 +21,17 @@ import { AuthService, bearerToken } from "../auth/auth.service";
 import { SigninRequestDto, SigninResponseDto } from "../auth/dto/signin.dto";
 import { SignupRequestDto, SignupResponseDto } from "../auth/dto/signup.dto";
 import { ErrorDto } from "../errors";
+import { CreateShelfDto } from "../shelves/dto/create-shelf.dto";
+import { ShelfDto } from "../shelves/dto/shelf.dto";
+import { ShelvesService } from "../shelves/shelves.service";
 import { notImplemented } from "../stubs";
 
 @Controller()
 export class ApiController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly shelvesService: ShelvesService,
+  ) {}
 
   /** Create an account with email and password (both required, email must be unused) and sign in immediately. */
   @ApiOperation({
@@ -73,9 +79,11 @@ export class ApiController {
     operationId: "get_shelves",
     summary: "List the signed-in person's shelves for the dashboard.",
   })
+  @ApiOkResponse({ type: ShelfDto, isArray: true })
+  @ApiUnauthorizedResponse({ type: ErrorDto })
   @Get("/shelves")
-  getShelves(): Record<string, string> {
-    return notImplemented("GET /shelves");
+  async getShelves(@Headers("authorization") authorization?: string): Promise<ShelfDto[]> {
+    return this.shelvesService.listShelves(bearerToken(authorization));
   }
 
   /** Create a shelf; name required, at most 100 chars, unique per person. */
@@ -83,9 +91,17 @@ export class ApiController {
     operationId: "post_shelves",
     summary: "Create a shelf; name required, at most 100 chars, unique per person.",
   })
+  @ApiCreatedResponse({ type: ShelfDto })
+  @ApiBadRequestResponse({ type: ErrorDto })
+  @ApiUnauthorizedResponse({ type: ErrorDto })
+  @ApiConflictResponse({ type: ErrorDto })
+  @HttpCode(201)
   @Post("/shelves")
-  postShelves(): Record<string, string> {
-    return notImplemented("POST /shelves");
+  async postShelves(
+    @Body() body: CreateShelfDto,
+    @Headers("authorization") authorization?: string,
+  ): Promise<ShelfDto> {
+    return this.shelvesService.createShelf(bearerToken(authorization), body);
   }
 
   /** Delete one of the person's shelves and all its books. */

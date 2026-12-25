@@ -100,6 +100,29 @@ export function bearerToken(header: string | undefined): string | undefined {
   return match ? match[1] : undefined;
 }
 
+/**
+ * Resolves the signed-in user's id from a bearer token, rejecting a missing, unknown or
+ * idle-expired session with NOT_SIGNED_IN (NFR-002: an idle-expired session is deleted and
+ * treated as revoked, same as after an explicit sign-out).
+ */
+export async function requireUserId(token: string | undefined): Promise<string> {
+  if (!token) {
+    throw errorResponse(ERRORS.NOT_SIGNED_IN);
+  }
+
+  const session = await findSessionByToken(token);
+  if (!session) {
+    throw errorResponse(ERRORS.NOT_SIGNED_IN);
+  }
+
+  if (session.expires_at.getTime() <= Date.now()) {
+    await deleteSessionByToken(token);
+    throw errorResponse(ERRORS.NOT_SIGNED_IN);
+  }
+
+  return session.user_id;
+}
+
 function errorResponse(error: { status: number; code: string; message: string }): HttpException {
   return new HttpException({ code: error.code, message: error.message }, error.status);
 }
